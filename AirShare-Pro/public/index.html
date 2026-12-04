@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1128">
+<title>AirShare Pro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="" width="40" height="40">
+    <div><b>AirShare Pro</b><small>Share Anything. Anywhere. Without Internet.</small></div>
+  </div>
+  <div id="status" class="pill off"><i></i><span id="statusText">Not connected</span></div>
+</header>
+
+<nav class="nav" aria-label="Main">
+  <button data-view="home" class="active"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></button>
+  <button data-view="connect"><svg class="ic"><use href="#i-link"/></svg><span>Connect</span></button>
+  <button data-view="transfer"><svg class="ic"><use href="#i-send"/></svg><span>Transfer</span></button>
+  <button data-view="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></button>
+</nav>
+
+<main>
+<!-- HOME -->
+<section id="view-home" class="view active">
+  <div class="hero card">
+    <h1>Send files straight to another device.</h1>
+    <p>No internet, no cloud. Both devices join the same Wi-Fi or hotspot, and files travel directly between them.</p>
+    <div class="actions">
+      <button class="btn primary" id="homeCreate">Create room</button>
+      <button class="btn" id="homeJoin">Join room</button>
+      <button class="btn" id="homeSend">Send files</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Received files</h2>
+    <div class="recv-list"></div>
+  </div>
+</section>
+
+<!-- CONNECT -->
+<section id="view-connect" class="view">
+  <div class="grid2">
+    <div class="card center">
+      <h2>Create a room</h2>
+      <p class="mut">Show this code or QR on the first device.</p>
+      <button class="btn primary" id="createBtn">Create room</button>
+      <div id="roomBox" hidden>
+        <div class="code" id="roomCode" aria-label="Pairing code">------</div>
+        <div id="qr" class="qr"></div>
+        <div class="link" id="roomLink"></div>
+        <button class="btn small" id="copyLink"><svg class="ic"><use href="#i-copy"/></svg>Copy link</button>
+        <p class="mut small-t">Scan the QR with the phone's camera app, or type the code on the other device.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Join a room</h2>
+      <p class="mut">Enter the six-character code shown on the other device.</p>
+      <input id="joinCode" class="code-in" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Pairing code">
+      <button class="btn primary" id="joinBtn" disabled>Join room</button>
+      <hr>
+      <h2>Connected device</h2>
+      <dl class="kv">
+        <dt>Name</dt><dd id="peerName">—</dd>
+        <dt>Address</dt><dd id="peerIp">—</dd>
+        <dt>Link</dt><dd id="peerState">No device</dd>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="reconnectBtn">Reconnect</button>
+        <button class="btn danger" id="disconnectBtn">Disconnect</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSFER -->
+<section id="view-transfer" class="view">
+  <div class="card">
+    <h2>Send files</h2>
+    <label id="drop" class="drop disabled" for="fileInput">
+      <svg class="ic big"><use href="#i-send"/></svg>
+      <b>Drop files here or tap to choose</b>
+      <span class="mut" id="sendLock">Connect to a device first (Connect tab).</span>
+      <input id="fileInput" type="file" multiple hidden>
+    </label>
+  </div>
+  <div class="card">
+    <div class="row-head"><h2>Active transfers</h2><button class="btn small" id="clearDone">Clear finished</button></div>
+    <div id="active" class="list"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Received files</h2><div class="recv-list"></div></div>
+    <div class="card"><div class="row-head"><h2>History</h2><button class="btn small" id="clearHist">Clear</button></div><div id="history" class="list"></div></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="view-settings" class="view">
+  <div class="card">
+    <h2>Preferences</h2>
+    <label class="field">Device name<input id="setName" maxlength="32"></label>
+    <label class="field">Theme
+      <select id="setTheme"><option value="navy">Navy (default)</option><option value="midnight">Midnight</option><option value="light">Light</option></select>
+    </label>
+    <label class="field">Chunk size
+      <select id="setChunk"><option value="16384">16 KB (most compatible)</option><option value="65536">64 KB (recommended)</option><option value="131072">128 KB</option><option value="262144">256 KB (fastest, Chrome/Firefox)</option></select>
+    </label>
+  </div>
+  <div class="card">
+    <h2>Connection &amp; storage</h2>
+    <dl class="kv">
+      <dt>Signaling</dt><dd id="infoWs">—</dd>
+      <dt>Secure context</dt><dd id="infoSecure">—</dd>
+      <dt>Internet</dt><dd id="infoNet">—</dd>
+      <dt>Browser storage</dt><dd id="infoStore">—</dd>
+      <dt>Held in this session</dt><dd id="infoHeld">—</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>About</h2>
+    <p class="mut">AirShare Pro 1.0 · WebRTC DataChannel (DTLS-encrypted) · files never touch the server · no cloud, no CDN.</p>
+  </div>
+</section>
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
