@@ -1,0 +1,9 @@
+Add your website files in this folder:
+- index.html
+- style.css
+- app.js
+- manifest.json (if used)
+- service-worker.js (if used)
+- assets/ (logos and icons)
+
+The README describes the expected project structure.
